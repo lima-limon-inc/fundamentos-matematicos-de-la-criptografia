@@ -14,6 +14,7 @@
 \usepackage{xfrac}
 \usepackage{xcolor}
 \usepackage{calc}
+\usepackage{todonotes}
 
 
 \title{Fundamentos Matematicos de la Criptografia: Un resumen}
@@ -1398,9 +1399,60 @@ $$
 \subsection{Key stream}
 
 El key stream de Salsa20 se genera
+$$
+\begin{aligned}
+\begin{bmatrix}
+C0  & K0  & K1  & K2 \\
+K3  & C1  & V0  & V1 \\
+T0  & T1  & C2  & K4 \\
+K5  & K6  & K7  & C3 \\
+\end{bmatrix}
+\end{aligned}
+$$
+Donde:
+\begin{itemize}
+\item La llave $\li{K} = K_0 || K_1 \dots || K7$ es la llave de 256 bits en total
+\item Hay un nonce de $V_0 || V_1$ (64 bits)
+\item Counter de $T_0 || T_1$
+\item Hay un magic number $\li{C} = C0 || C1 || C2 || C3$
+\end{itemize}
+
+\subsection{Esquema}
+La manera en la que se encripta un mensaje es la siguiente
+\begin{center}
+\begin{tikzpicture}
+  \node[draw, rectangle] (input) at (0,4) {$S = K || V || Counter$};
+
+  \node[draw, rectangle] (salsa20) at (0,2) {Salsa 20};
+
+
+  \node[draw, rectangle] (sumasalsa) at (0,0) {$\oplus$};
+
+  \node[draw, rectangle] (sumamensaje) at (0,-2) {$\oplus$};
+
+  \node[draw, rectangle] (m) at (-2,-2) {m};
+
+  \node[draw, rectangle] (c) at (2,-2) {c};
+
+  \draw[->, thick] (input.south) -- (salsa20.north);
+
+  \draw[->, thick] (salsa20.south) -- (sumasalsa.north);
+
+  \draw[->, thick] (sumasalsa.south) -- (sumamensaje.north);
+  \node[left] at (sumasalsa.west) {Salsa20(S) + S};
+
+  \draw[->, thick] (m.east) -- (sumamensaje.west);
+  \draw[->, thick] (sumamensaje.east) -- (c.west);
+
+  \draw[->, thick] (input.east) -- ++(1.5,0) |- (sumasalsa.east); 
+\end{tikzpicture}
+\end{center}
+
+
 
 \section{ChaCha}
 \label{sec:chacha}
+\todo[inline]{Terminar esto, lo hago al final para anotar lo que sí entra en el final}
 
 \paragraph{Nota sobre ChaCha} No lo vimos en clase, pongo este mini resumen por ``completitud'' y por ``amor al arte'' y porque ``no quiero estudiar fisica''. \\
 
