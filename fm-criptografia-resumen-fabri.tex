@@ -1430,9 +1430,9 @@ La manera en la que se encripta un mensaje es la siguiente
 
   \node[draw, rectangle] (sumamensaje) at (0,-2) {$\oplus$};
 
-  \node[draw, rectangle] (m) at (-2,-2) {m};
+  \node[draw, rectangle] (m) at (-2,-2) {$m_i$};
 
-  \node[draw, rectangle] (c) at (2,-2) {c};
+  \node[draw, rectangle] (c) at (2,-2) {$c_i$};
 
   \draw[->, thick] (input.south) -- (salsa20.north);
 
@@ -1448,6 +1448,7 @@ La manera en la que se encripta un mensaje es la siguiente
 \end{tikzpicture}
 \end{center}
 
+La gracia es que vos tenes un mensaje largo de N bytes, y vos partis ese mensaje en $m$ pedazos de 64 bytes cada uno. Y lo lindo de salsa 20, es que podes computar los $m$ Salsa20s en paralelo.
 
 
 \section{ChaCha}
