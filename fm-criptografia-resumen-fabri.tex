@@ -3,6 +3,7 @@
 
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{tikz}
+\usetikzlibrary{shapes.multipart}
 \usepackage{circuitikz}
 \usepackage{cite}
 \usepackage{amssymb}
@@ -20,6 +21,7 @@
 \title{Fundamentos Matematicos de la Criptografia: Un resumen}
 \author{Tomas Fabrizio Orsi}
 \date{\today}
+\setcounter{tocdepth}{3}
 
 \begin{document}
 
@@ -483,6 +485,7 @@ $$
 \sum \frac{1}{p_i} = \infty
 $$
 \subsection{Teorema del numero primo}
+\label{sec:teorema-numero-primo}
 Busca contestar, ¿cuantos primos hay menores o iguales a un numero $x$?
 $$
 | \{p \in \li{P} : p \leq x \} | \approx \frac{x}{\log(x)}
@@ -970,7 +973,7 @@ $$
 
 \part[Criptografia Simétrica]{Criptografia Simétrica
   \parbox{0.8\textwidth}{\normalsize\normalfont
-En estos esquema de encriptación, Alice y Bob acuerdan una llave previamente (normalmente la misma para ambos). Hoy en dia es comu que se haga un intercambio de llaves de forma asimetrica y despues en la comunicacion se hace simetrica. Hay ``dos'' grandes tipos: Cifrado de flujo, cifrado por bloque y los Modos de Operación (subtipo de los cifrado por bloque).}}
+En estos esquema de encriptación, Alice y Bob acuerdan una llave previamente (normalmente la misma para ambos). Hoy en dia es común que se haga un intercambio de llaves de forma asimetrica y despues en la comunicacion se hace simetrica. Hay ``dos'' grandes tipos: Cifrado de flujo, cifrado por bloque y los Modos de Operación (subtipo de los cifrado por bloque).}}
 
 
 \chapter{Stream cipher o Cifrado de flujos}
@@ -1790,6 +1793,166 @@ Convierte un block cipher en un stream cipher
 \item Con AES128, 96 bits son de nonce, 32 bits son de counter.
 \end{itemize}
 
+\part[Criptografia Asimétrica]{Criptografia Asimétrica
+  \parbox{0.8\textwidth}{\normalsize\normalfont
+En estos esquema de encriptación, Alice y Bob tienen cada uno una llave privada y publica. Comunicandose sus llaves públicas, se establece un ``canal encriptado''.}}
+
+\chapter{Encriptación}
+\section{RSA: Rivest -- Shamir -- Adleman}
+Arranca con dos primos $p$ y $q$ grandes, necesitas:
+\begin{itemize}
+\item $n=p \cdot q$
+\item $\varphi(n) = (p-1) \cdot (q-1)$
+\item $e$, con $e$ entre $1 < e < \varphi(n)$ y que \textbf{sea coprimo con $\varphi(n)$}.
+\item $d$ el inverso de $e$, $d = e^{-1} \in \cuerpo[\varphi(n)]$), el cual se encuentra con el algoritmo de euclides extendido.
+\item $m$ es el mensaje
+\item $c$ es el ciphertext
+\end{itemize}
+
+\subsection{Funcionamiento}
+\paragraph{Llaves:}
+\begin{itemize}
+\item La \textbf{Llave publica es:} $(n,e)$ .
+\item La \textbf{Llave privada es:} $(d)$.
+\end{itemize}
+
+Alice le hace conocer a Bob su llave publica $(n, e)$. Usando esto, Bob encripta su mensaje $m$ elevando a la $e \modulo{n}$ su $m$ obteniendo $c$, y le envia esto a Alice. Alice, eleva $c$ a la $d$ (su llave privada) y como $e \cdot d \modulo{n} \equiv 1$, se cancelan, revelando el $m$ de Bob.
+
+\begin{center}
+\begin{tikzpicture}
+  % Nodos
+  \node[draw, rectangle, align=center] (alice) at (-4,0) {Alice \\ $K_{pub_a} = (n_a, e_a)$ \\ $K_{priv_a} = (d)$};
+  \node[draw, rectangle] (bob) at (4,0) {Bob};
+
+  % Flechas
+  \draw[->, thick] (alice) -- node[above] {$K_{pub_a} = (n_a, e_a)$} (bob);
+  \draw[->, thick] ([yshift=-1cm]bob.west) -- node[above] {$c \equiv m^{e_a} \modulo{n}$} ([yshift=-1cm]alice.east);
+  \draw[->, thick] ([yshift=-2cm]alice.east) -- node[above] {$c^d \equiv (m^{e_a})^d \equiv m \modulo{n}$} ([yshift=-2cm]bob.west);
+
+
+\end{tikzpicture}
+\end{center}
+
+\subsubsection{RSA-OAEP: Optimal Asymetric Encryption Padding}
+El RSA ``canonico'' tiene algun que otro problema.
+\begin{enumerate}
+\item $E_k(1) = 1$
+\item Es deterministico, mismo mensaje encriptado dos veces dá el mismo ciphertext
+\item Es manipulable algebraicamente.
+\end{enumerate}
+
+Entonces salió esta versión de NIST para contra-arrestar estos problemas. Hoy en dia RSA no se usa para encriptar mensajes, sino para encriptar llaves o hashes de mensajes.
+
+Para encriptar el mensaje $K$ (tipicamente la llave) usa un PRNG y dos funciones de hash. Se forma
+$$
+M = H || 00 \dots 00 || 01 || K
+$$
+con $H$ constante.
+\begin{center}
+\begin{tikzpicture}
+  % Nodos
+  \node[draw, rectangle] (m) at (2,0) {$R$};
+  \node[draw, rectangle] (h) at (-2,0) {$H$};
+
+  \node[draw, rectangle] (h1) at (0,-1) {Hash 1};
+  \node[draw, rectangle] (h2) at (0,-2) {Hash 2};
+
+  \node[draw, rectangle] (xor1) at (-2,-2) {$\xor$};
+  \node[draw, rectangle] (xor2) at (2,-1) {$\xor$};
+
+  \node[draw, minimum width=4cm, minimum height=8mm, outer sep=0pt] (pr) at (-2,-3.5) {$\tilde R$};
+  \node[draw, minimum width=4cm, minimum height=8mm, outer sep=0pt] (pm) at ( 2,-3.5) {$\tilde M$};
+  \node[draw, minimum height=8mm, outer sep=0pt, left=0pt of pr] (p0) {$00$};
+  \node[left=2mm of p0] {$P =$};
+
+  % Flechas
+  \draw[->, thick] (h.south) to (xor1.north);
+  \draw[->, thick] (h.south) |- (h1.west);
+
+  \draw[->, thick] (m.south) to (xor2.north);
+  \draw[->, thick] (h1.east) to (xor2.west);
+
+  \draw[->, thick] (xor2.south) |- (h2.east);
+  \draw[->, thick] (h2.west) to (xor1.east);
+
+  \draw[->, thick] (xor1.south) to (pr.north);
+  \draw[->, thick] (xor2.south) to (pm.north);
+\end{tikzpicture}
+\end{center}
+
+$P$ se convierte en un numero y se calcula $Y = RSA_{(n,e)}(m) = m^e \modulo{n}$. Cuando a Alice le toca desencriptar, hace $c^d$ y eso le da $R$, osea $\tilde R$ y $\tilde M$.
+
+$$
+M = \tilde M \xor \text{Hash 1 }(\tilde R \xor \text{Hash 2 }(\tilde M)) 
+$$
+
+\subsection{Ida y vuelta de $p,q$ y $n$}
+Si se conoce $p, q$ se conoce $n$, desde ya. Pero, si se conoce $\varphi(n) = (p-1) \cdot (q-1)$ y $n$ se conoce $p, q$.
+
+\todo[inline]{RSA ida y vuelta: no entendí mis apuntes, despues lo añado}
+
+\subsection{RSA: Fuerza Bruta}
+Si quisieras sacar por furza bruta $p, q$ a partir de $n$, ¿cuantas cuentas hace falta hacer?
+Podes probar $\sqrt{n}$ numeros. Pero, esta cota máxima la podemos bajar con propiedades piolas,
+\begin{itemize}
+\item Si $n$ es de $l$ bits, $\sqrt{n}$ es de $2^{\frac{l}{2}}$ bits, y realmente \textit{esa} es la cantidad maxima de cuentas. No baja la cota pero es mas preciso.
+\item No necesitas los primos, asique podes sacar la mitad de los valores, queda $2^{\frac{l}{2} -1}$
+\item De estos, solo necesitas los primos, asique si tuvieses tabla de primos hasta $2^{\frac{l}{2}}$
+\end{itemize}
+
+Pero, hay mas, está el \nameref{sec:teorema-numero-primo}, que nos dice como se distribuyen los primos. Con esto, podemos hacer una cota mas precisa:
+$$
+\frac{2^{\frac{l}{2}}}{\log(2^{\frac{l}{2}})} = \frac{2^{\frac{l}{2}}}{\frac{l}{2} \cdot \log(2)} \approx \frac{2^{\frac{l}{2}}}{\log(2)}
+$$
+
+\subsection{Square \& Multiply}
+Metodo usado para exponenciar rápido sin usar memeoria.
+
+Digamos que queres hacer la potencia $n$ de $x$, usas la siguiente propiedad:
+
+$$
+x^n =
+\begin{cases}
+x\,(x^2)^{\frac{n-1}{2}} & \text{if } n \text{ es impar,} \\
+(x^2)^{\frac{n}{2}} & \text{if } n \text{ es par.}
+\end{cases}
+$$
+
+\begin{enumerate}
+\item Pasas $n$ a binario
+\end{enumerate}
+\todo[inline]{Square multiply}
+\subsection{Como elegir primos grandes}
+\todo[inline]{Elegir primos grandes}
+\subsection{Test Miller Robin}
+\todo[inline]{Test Miller Robin}
+
+\subsection{Firmas Digitales}
+
+\begin{center}
+\begin{tikzpicture}
+  % Nodos
+  \node[draw, rectangle, align=center] (alice) at (-4,0) {Alice \\ $K_{pub_a} = (n_a, e_a)$ \\ $K_{priv_a} = (d)$ \\ $S = \text{firma}_{K_{priv}}(m) = m^d \modulo{n}$};
+  \node[draw, rectangle] (bob) at (4,0) {Bob};
+
+  % Flechas
+  \draw[->, thick] (alice) -- node[above] {$K_{pub_a} = (n_a, e_a)$} (bob);
+  \draw[->, thick] ([yshift=-1cm]alice.east) -- node[above] {$(m, S)$} ([yshift=-1cm]bob.west);
+\end{tikzpicture}
+\end{center}
+
+Se define la funcion ``firma'' que es consiste en agarrar el mensaje y elevarlo a la llave privada. Entonces, cuando Bob haga $S^e$, si le dá algo distinto a $m$ sabe que el que el mensaje no es de Alice.
+
+\paragraph{Observaciones}
+\begin{itemize}
+\item Firmar no es lo mismo que encriptar. 
+\item No se suele firmar el mensaje en sí, sino un hash del mensaje.
+\item Tiene problemas practicos que se resuelfven agregando algo de aleatoriedad.
+\end{itemize}
+
+\chapter{Intercambio de llaves}
+\section{Diffie Helman}
+
 \appendix
 \chapter{Practicas}
 
@@ -2034,6 +2197,7 @@ $$
   15 \modulo{13} = 15 - (15 \divent 13) = 2
 \end{aligned}
 $$
+
 
 Ahora, movemos cosas de lugar:
 $$
