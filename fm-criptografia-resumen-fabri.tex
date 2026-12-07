@@ -494,7 +494,8 @@ $$
 \subsection{Conjetura del numero primo}
 Postula que existen infinitos primos tal que $p + 2$ tambien es primo.
 
-\subsection{Conjetura de los primos de Gilmain}
+\subsection{Conjetura de los primos de Germain}
+\label{sec:primos-de-germain}
 Postula que existen infinitos primos tal que $\frac{p - 1}{2}$ tambien es primo.
 
 \subsection{Criba de Erastótenes}
@@ -1952,6 +1953,88 @@ Se define la funcion ``firma'' que es consiste en agarrar el mensaje y elevarlo 
 
 \chapter{Intercambio de llaves}
 \section{Diffie Helman}
+Usá la propiedad que:
+$$
+U(\cuerpo{p}) = U(\mat{F}_p) = \mat{F}_p \setminus \{ 0 \}
+$$
+
+\subsection{Funcionamiento}
+Se elige un número primo $p$ y un número $g$ siendo $2 \leq g \leq p-1$. Luego, cada integrante elige un numero al azar entre 2 y $p-1$, esa va a ser su llave privada.
+
+Para calcular la llave publica hacen $K_{pub} = g^{K_{priv}} \modulo{p}$. Estas son las que intercambian y cada uno por su lado computa $I^j \modulo{p}$, \textbf{haciendo que esto sea el secreto compartido}.
+\begin{center}
+\begin{tikzpicture}
+  % Nodos
+  \node[draw, rectangle] (publico) at (0,2) {Publico: $p, g$};
+
+  \node[draw, rectangle, align=center] (a) at (-6,0) {Alice \\ Elige $a \in \{2 \dots p-1\}$ \\ $K_{priv} = a$ \\ $K_{pub} = A = g^a \modulo{p}$};
+  \node[draw, rectangle, align=center] (b) at (6,0)  {Bob \\ Elige $a \in \{2 \dots p-1\}$ \\ $K_{priv} = b$ \\ $K_{pub} = B = g^b \modulo{p}$};
+
+  % Flechas
+  \draw[->, thick] (a) -- node[above] {$A$} (b);
+  \draw[->, thick] ([yshift=-1cm]b.west) -- node[above] {$B$} ([yshift=-1cm]a.east);
+
+  \node[draw, rectangle] (publico) at (0,-2) {Secreto compartido: $K_{AB} = A^b = B^a$};
+\end{tikzpicture}
+\end{center}
+
+Notar que:
+$$
+A^b = (g^a)^b = g^{ab} = (g^b)^a = B^a
+$$
+
+\paragraph{Observacion}
+Este $K_{AB}$ se mete en una key derivation function (tipicamente un Hash) para tener la llave secreata para correr otro cipher (como un stream cipher por ejemplo).
+
+\subsubsection{Eleccion de $g$}
+
+Como $p$ es primo, cualquier $g \in \{2, \dots, p-2 \}$ es una unidad.
+Si $g$ no se elige con cuidado (en el caso de $g = -1$ o $g = 1$), el conjunto de posibles $K_{AB}$ seria chico e implicaria que varias personas compartirian la llave compartida. Por esto, necesito que $g$ sea generador de $\cuerpo[p]$, si usas un generado, cada $g^i$ va a ser diferente. Sabes que hay $\varphi(p-1)$.
+
+Cual es el tema, no hay mecanismos practicos para encontrar generadores. Lo ``practico'' seria que haya muchos generadores y elegis uno al azar. Asi, casi cualquier $g$ sirve. Si se da esto, solo necesitas encontrar un $p$.
+
+Y entonces: $U(\cuerpo[p]) \approx \cuerpo[p-1]$ y $p-1 = 2 \cdot g$. $\varphi(p-1) = \varphi(2) \cdot \varphi(g) = 1 \cdot \varphi(g)$
+
+Ademas
+$$
+\cuerpo[p-1] = \cuerpo[2] \xor \cuerpo[g]
+$$
+
+Si $g$ es primo, $\cuerpo[g]$ tiene $g-1$ generadores.
+
+\paragraph{En criollo:} Si $p$ es primo y $g = \frac{p-1}{2}$ es primo, cualquier $g \in \{2 \dots p-2 \}$ tendrá una orbita grande ($g^0, g^1, g^2, \dots)$ (osea, muchas potencias diferentes) de $\frac{p-1}{2}$.
+
+Esto nos dice que los primos que mas necesitamos para Diffie Hellman son los \nameref{sec:primos-de-germain}, es decir primos que se da que $\frac{p-1}{2}$ también es primo.
+
+\subsection{Computational Diffie Hellman}
+\todo[inline]{Computational Diffie Hellman}
+\subsection{Decisional Diffie Hellman}
+\todo[inline]{Decisional Diffie Hellman}
+\subsection{Man in the Middle}
+
+\begin{center}
+\begin{tikzpicture}[>=stealth, thick]
+
+  % Nodos
+  \node (pg) at (0,1.5) {$\{p, g\}$};
+
+  \node[align=center] (alice) at (-5,0) {Alice \\ $a$ \\ $A = g^a$};
+  \node[align=center] (bob)   at ( 5,0) {Bob \\ $b$ \\ $B = g^b$};
+
+  \node[draw, minimum size=1cm] (eve) at (0,-1.5) {Eve};
+  \node[align=center, below=2mm] at (eve.south)
+    {Eve captura $A$, lo tira \\ y calcula $\tilde A = g^{\tilde a}$ y $\tilde B = g^{\tilde b}$};
+
+  % Flechas
+  \draw[->] (alice) -- node[above] {$A$} (eve);
+  \draw[->] (eve) -- node[below] {$\tilde A$} (bob);
+
+  \draw[->, dashed] (bob) to[bend right] node[above] {$B$} (eve);
+  \draw[->, dashed] (eve) to[bend left]  node[below] {$\tilde B$} (alice);
+\end{tikzpicture}
+\end{center}
+
+Eve captura las llaves de cada uno y les envia la suya. Con algun tipo de firma ``se soluciona''.
 
 \appendix
 \chapter{Practicas}
