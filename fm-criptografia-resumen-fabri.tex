@@ -25,6 +25,7 @@
 
 \maketitle
 \tableofcontents
+\listoftodos
 
 \newcommand{\li}[1]{\ensuremath{\mathcal{{#1}}}}
 \newcommand{\mat}[1]{\ensuremath{\mathbb{{#1}}}}
@@ -1453,7 +1454,7 @@ La gracia es que vos tenes un mensaje largo de N bytes, y vos partis ese mensaje
 
 \section{ChaCha}
 \label{sec:chacha}
-\todo[inline]{Terminar esto, lo hago al final para anotar lo que sí entra en el final}
+\todo[inline]{Chacha: Terminar de anotar algortimo, lo hago al final para anotar lo que sí entra en el final}
 
 \paragraph{Nota sobre ChaCha} No lo vimos en clase, pongo este mini resumen por ``completitud'' y por ``amor al arte'' y porque ``no quiero estudiar fisica''. \\
 
@@ -1488,6 +1489,306 @@ Lo mas a notar es que:
 
 \subsection{Matriz}
 
+
+\chapter{Block Ciphers}
+En estos ciphers, encriptarmos los mensajes por bloques de ``pocos'' pero ``no pocos'' bits. Vos tenes un mensaje $m$ que se separa en bloques y se encripta bloque a bloque.
+
+Estos estan basados en la idea de \claude que un cipher necesita darle a un mensaje:
+\begin{itemize}
+\item Confusion: El plaintext y la llave se mezclan de manera de no dar informacion. Tipicamente obtenido a traves de susticiones.
+\item Difusion: El cambio de un bit en el bloque debe cambiar muchos bits en la salida. Tipicamente obtenido a traves de permutaciones.
+\end{itemize}
+
+\section{D.E.S.: Data Encryption Standard}
+Estandard de encriptacion viejo creado por E.E.U.U. Este fue el anterior a \nameref{sec:aes}.
+
+\section{A.E.S: Advanced encryption Standard}
+\label{sec:aes}
+
+Bloques de 128 bits, con llaves de 128, 192 o 256 bits.
+
+Manipula \textbf{bytes}.
+El funcionamiento del algoritmo parte el mensaje bloques y usa una llave $\li{K}$. A grandes pincelazos, consiste en:
+\begin{enumerate}
+\item Acomodar el bloque en en una matriz 
+\item Aplicarle al bloque ``series'' de operaciones definidas que usan tanto el bloque como la llave
+\item Despues de cada ``serie'' de operaciones, se genera una nueva llave.
+\end{enumerate}
+
+Por ejemplo, en el caso de 128 bits, 
+
+$$
+\begin{aligned}
+\begin{bmatrix}
+S0  & S4  & S8  & S12 \\
+S1  & S5  & S9  & S13 \\
+S2  & S6  & S10 & S14 \\
+S3  & S7  & S11 & S15 \\
+\end{bmatrix}
+\end{aligned}
+$$
+
+Las operaciones operan bajo un cuerpo particular: $\mat{F}_{2^8}$. Este grupo es como $\mat{F}_2[x]/x^8 + x^4 + x^2 + x + 1$. Para esto se necesita mapear de bytes a polinomios. Dado un byte $b = (b_7 || b_6 || b_5 || b_4 || b_3 || b_2 || b_1 || b_0)$ se mapea asi:
+$$
+b_7 || b_6 || b_5 || b_4 || b_3 || b_2 || b_1 || b_0 \;\longleftrightarrow\; b_7x^7 + b_6x^6 + b_5x^5 + b_4x^4 + b_3x^3 + b_2x^2 + b_1x + b_0 = \sum_{i=0}^{7} b_i\,x^i
+$$
+
+Entonces, todas las operaciones de multiplicacion y suma se hacen en este cuerpo. El siguiente grafico muestra como se usan las series:
+
+$$
+\begin{tikzpicture}
+% Texto plano
+\node (p) at (0,0) {Plaintext (128 bits)};
+
+% Ronda inicial
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (ark0) at (0,-1.2) {AddRoundKey};
+
+% Rondas 1..9
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (sb)  at (0,-2.6) {SubBytes};
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (sr)  at (0,-3.3) {ShiftRows};
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (mc)  at (0,-4.0) {MixColumns};
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (ark) at (0,-4.7) {AddRoundKey};
+\draw[dashed] (-1.8,-2.1) rectangle (1.8,-5.2);
+\node[font=\small] at (-2.3,-3.65) {$\times 9$};
+
+% Ronda final (sin MixColumns)
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (sbf)  at (0,-6.2) {SubBytes};
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (srf)  at (0,-6.9) {ShiftRows};
+\node[draw, minimum width=3.2cm, minimum height=0.7cm] (arkf) at (0,-7.6) {AddRoundKey};
+\draw[dashed] (-1.8,-5.7) rectangle (1.8,-8.1);
+\node[font=\small] at (-2.4,-6.9) {final};
+
+% Texto cifrado
+\node (c) at (0,-9) {$C$};
+
+% Flujo de datos
+\draw[->, thick] (p) -- (ark0);
+\draw[->, thick] (ark0) -- (0,-2.1);
+\draw[->, thick] (0,-5.2) -- (0,-5.7);
+\draw[->, thick] (arkf) -- (c);
+
+% Clave y key schedule
+\node at (4.5,0) {Key $K$};
+\node[font=\small] at (4.5,-0.4) {(key schedule)};
+\draw[thick] (4.5,-0.65) -- (4.5,-7.6);
+\draw[->, thick] (4.5,-1.2) -- node[above, font=\small] {$K_0$} (ark0);
+\draw[->, thick] (4.5,-4.7) -- node[above, font=\small] {$K_i$} (ark);
+\draw[->, thick] (4.5,-7.6) -- node[above, font=\small] {$K_{10}$} (arkf);
+
+% Nota de tamaños de clave
+\node[font=\small, align=left] at (4.5,-8.6)
+  {128 bits: $K_{10}$\\192 bits: $K_{12}$\\256 bits: $K_{14}$};
+\end{tikzpicture}
+$$
+
+
+\subsection{Operaciones}
+
+\subsubsection{Add Round Key}
+XOR entre el input que le llega en su paso y la subllave. \textbf{ESTE} es el paso que usa la sub-llave
+
+\subsubsection{Shift rows}
+$$
+\begin{aligned}
+\begin{bmatrix}
+<< 0  \\
+<< 1  \\
+<< 2  \\
+<< 3  \\
+\end{bmatrix}
+\end{aligned}
+$$
+
+\subsubsection{Mix columns}
+
+Dada 
+$$
+M = 
+\begin{aligned}
+\begin{bmatrix}
+02  & 03  & 01  & 01 \\
+01  & 02  & 03  & 01 \\
+01  & 01  & 02  & 03 \\
+03  & 01  & 01  & 02 \\
+\end{bmatrix}
+\end{aligned}
+$$
+
+y $S$ siendo el mensaje que llega, se hace:
+$$
+M \cdot S
+$$
+
+\subsubsection{Sub bytes ($SBox\text{/}S_{RD}$)}
+\label{sec:sbox}
+Esta es la operacion que da la no linealidad.
+
+Se usa la operacion $S_{RD}$ \footnote{$S_{RD}$ viene del nombre de los creadores de ``AES'' Daemen y Rijmen. Ellos originalmente le pusieron Rijndael al algoritmo como acrónimo de sus ap} la cual se aplica a \textit{cada} byte de la matriz de estado.
+
+La función $S_{RD}$ tiene esta forma:
+$$
+S_{RD}(a) =
+\begin{cases}
+A \cdot a^{-1} \oplus b & \text{si } a \neq 0 \\
+b & \text{si } a = 0
+\end{cases}
+$$
+
+con
+
+$$
+A =
+\begin{pmatrix}
+1 & 1 & 1 & 1 & 1 & 0 & 0 & 0 \\
+0 & 1 & 1 & 1 & 1 & 1 & 0 & 0 \\
+0 & 0 & 1 & 1 & 1 & 1 & 1 & 0 \\
+0 & 0 & 0 & 1 & 1 & 1 & 1 & 1 \\
+1 & 0 & 0 & 0 & 1 & 1 & 1 & 1 \\
+1 & 1 & 0 & 0 & 0 & 1 & 1 & 1 \\
+1 & 1 & 1 & 0 & 0 & 0 & 1 & 1 \\
+1 & 1 & 1 & 1 & 0 & 0 & 0 & 1
+\end{pmatrix},
+\qquad
+b =
+\begin{pmatrix} 0 \\ 1 \\ 1 \\ 0 \\ 0 \\ 0 \\ 1 \\ 1 \end{pmatrix} \footnote{Esto es el byte 63 o 99 en decimal}= \{63\}
+$$
+
+\subsection{Key Expansion}
+La funcion de Key Expansion hace uso de varias subrutinas para generar llaves a partir de la llave original
+
+\subsubsection{Round Constants}
+Key Expansion hace uso de 10 ``words'' constantes que salen de la siguiente tabla
+$$
+\begin{array}{c|c}
+j & \text{Rcon}[j]  \\
+\hline
+1 & [01,00,00,00]  \\
+2 & [02,00,00,00]  \\
+3 & [04,00,00,00]  \\
+4 & [08,00,00,00]  \\
+5 & [10,00,00,00]  \\
+6  & [20,00,00,00] \\
+7  & [40,00,00,00] \\
+8  & [80,00,00,00] \\
+9  & [1B,00,00,00] \\
+10 & [36,00,00,00] \\
+\end{array}
+$$
+
+\subsubsection{Rot Word}
+
+$$
+\text{RotWord}([a_0, a_1, a_2, a_3]) = [a_1, a_2, a_3, a_0]
+$$
+
+\subsubsection{Sub Word}
+$$
+\text{SubWord}([a_0, a_1, a_2, a_3]) = [S_{RD}(a_0), S_{RD}(a_1), S_{RD}(a_2), S_{RD}(a_3)]
+$$
+Siendo $S_{RD}$ la operacion de \nameref{sec:sbox}
+
+\subsubsection{Procedimiento}
+\todo[inline]{Generacion de llaves en AES: terminar de anotar procedimiento.}
+
+\subsection{Observaciones}
+\begin{itemize}
+\item La operacion que da la no-linealidad (\textbf{confusión}) es subbytes.
+\item Mix columns y Shift Rows da \textbf{difusion}. Sin estos dos, esto es vulnerable a code book hashes, es decir te haces una super tabla de resultados conocidos y tratas de sacarlo por ahi.
+\item Muchas de estas operaciones, como $S_{RD}$ están tabuladas.
+\item Si no se expandiesen las llaves, cada \textit{modificacion} que se le hace al input seria la misma. Es decir habria una funcion $F$, que se aplicaria 10 veces. Si, es cierto que cada output seria distinto al anterior, pero si siempre aplicas la misma funcion, sos vulnerable a \textbf{slide attacs}. Cambiando la llave en cada serie, dejas de tener una unica $F$ que la aplicas 10 veces, y empezas a tener una funcion $F1$, $F2$, etc. 
+\end{itemize}
+
+
+\chapter{Modos de Operación de Block Ciphers}
+Usados para concatenar block ciphers para encriptar mensajes largos. Cual es el tema, un block cipher en sí es solo un cipher de un unico bloque (lo sé, fuerte). La gracia de los modos de operacion es que te permiten encriptar mensajes arbitrariamente largos concatenando block ciphers $E_K$. 
+
+\section{Electronic codeblocks}
+$$
+m = (m_1 || m_2 \dots m_l)
+$$
+Cada $m_i$ hasta $m_{l-1}$ tienen longitd 128 bits, pero $m_l$ puede tener una longitud menor porque es justo donde se corta el mensaje.
+
+En estos, la idea es que $c_i = E_k(m_i)$. Esto tiene el problema de ser altamente inseguro, porque dos $m_i$ iguales se encriptan igual, lo cual dá mucha información.
+
+\section{CBC}
+Es en espiritu similar al electronic codebook, pero evita el problema de la encriptación igual.
+
+$$
+\begin{tikzpicture}
+% Mensajes
+\node (iv) at (-1,-1) {$IV$};
+
+\node (m1) at (0,0) {$m_1$};
+\node (m2) at (3,0) {$m_2$};
+\node (m3) at (6,0) {$m_3$};
+\node (ml) at (10,0) {$m_\ell \,\|\, \mathrm{padding}$};
+
+% XOR
+\node[font=\Large] (x1) at (0,-1) {$\oplus$};
+\node[font=\Large] (x2) at (3,-1) {$\oplus$};
+\node[font=\Large] (x3) at (6,-1) {$\oplus$};
+\node[font=\Large] (xl) at (10,-1) {$\oplus$};
+
+% Cifrado
+\node[draw, minimum width=1.4cm, minimum height=0.8cm] (e1) at (0,-2.2) {$E_K$};
+\node[draw, minimum width=1.4cm, minimum height=0.8cm] (e2) at (3,-2.2) {$E_K$};
+\node[draw, minimum width=1.4cm, minimum height=0.8cm] (e3) at (6,-2.2) {$E_K$};
+\node[draw, minimum width=1.4cm, minimum height=0.8cm] (el) at (10,-2.2) {$E_K$};
+
+% Cifrados
+\node (c1) at (0,-3.8) {$c_1$};
+\node (c2) at (3,-3.8) {$c_2$};
+\node (c3) at (6,-3.8) {$c_3$};
+\node (cl) at (10,-3.8) {$c_\ell$};
+
+% Flechas verticales
+\draw[->, thick] (m1) -- (x1);
+\draw[->, thick] (m2) -- (x2);
+\draw[->, thick] (m3) -- (x3);
+\draw[->, thick] (ml) -- (xl);
+\draw[->, thick] (iv.east) -- (x1);
+\draw[->, thick] (x1) -- (e1);
+\draw[->, thick] (x2) -- (e2);
+\draw[->, thick] (x3) -- (e3);
+\draw[->, thick] (xl) -- (el);
+\draw[->, thick] (e1) -- (c1);
+\draw[->, thick] (e2) -- (c2);
+\draw[->, thick] (e3) -- (c3);
+\draw[->, thick] (el) -- (cl);
+
+% Encadenamiento: c_{i-1} entra al XOR del bloque i
+\draw[->, thick] (0,-3.1) -- (1.5,-3.1) |- (x2);
+\draw[->, thick] (3,-3.1) -- (4.5,-3.1) |- (x3);
+\draw[thick] (6,-3.1) -- (7.2,-3.1);
+\node at (7.8,-3.1) {$\cdots$};
+\draw[->, thick] (8.4,-3.1) -- (8.5,-3.1) |- (xl);
+\node[font=\small] at (8.5,-3.5) {$c_{\ell-1}$};
+\end{tikzpicture}
+$$
+
+En el $l$-ésimo block se añade un padding para que llegue a la cantidad mínima. Cabe destacar que añadir ``padding'' no es tan simple como llenar de 0 el final, si haces eso, es fácil de detectar. No lo vimos en clase pero digamos simplemente que ``tiene su vuelta''.
+
+$Ek$ es un block cipher, como AES.
+
+\paragraph{Observacion:}
+\begin{itemize}
+\item No es paralelizable
+\item Se usa un Initialization Value/Nonce para que los $m_i$ iguales se encripten distinto.
+\end{itemize}
+
+\subsection{Desencriptar}
+\todo[inline]{Quedó como tarea la desencriptación de CBC}
+
+\section{Counter Mode}
+Convierte un block cipher en un stream cipher
+\begin{itemize}
+\item Paralelizable
+\item No requiere padding.
+\item El block cipher \textbf{no encripta el mensaje}, encripta $nonce || ctr$, a eso se le hace XOR despues. Este es el comportamiento tipo stream
+\item Se desencripta igual que se encripta
+\item El nonce no hay que repetirlo
+\item Con AES128, 96 bits son de nonce, 32 bits son de counter.
+\end{itemize}
 
 \appendix
 \chapter{Practicas}
