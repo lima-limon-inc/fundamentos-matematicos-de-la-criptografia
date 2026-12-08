@@ -331,13 +331,14 @@ Siendo $\li{D}$ la función de desencriptación
 
 \subsection{Perfect indistinguishibility}
 
-Esta otra definicion me dice que dado el criptograma $c$, yo no puedo saber si $c$ viene de $m_1$ o de $m_2$. Es decir, que no haya ``sesgo'' o ``pista'' sobre su origen.
-
+Habla de que el mensaje original no introduzca un sesgo en el cipher producido. 
 Matematicamente:
 
 $$
 \mat{P}[\li{E}(K, m_1) = c] = \mat{P}[\li{E}(K, m_2) = c]
 $$
+
+Este es como perfect secrecy pero al reves, se centra en efecto del mensaje sobre el cipher. Perfect secrecy estudia el mensaje a partir del cipher.
 
 
 \subsection{Teorema de Shannon sobre OTP}
