@@ -1052,6 +1052,123 @@ Se comportan ``como'' $\mat{Z}$.
 \item Aplica Euclides extendido $(f:g) = k \cdot f + h \cdot g$. 
 \end{enumerate}
 
+
+\subsection{Irreducibilidad}
+Un polinomio $f \in K[X]$ es irreducible si ``no se puede factorizar''
+
+Es mas facil ver lo opuesto, $f$ es reducible si se puede escribir:
+$$
+f = g \cdot h
+$$
+
+con $g$ y $h$ con grado mayor a 1
+
+\subsubsection{Polinomio de grado menor a 3}
+Si $f \in K[X]$ y $\grado(f) \leq 3$, podemos decir que $f$ es irreducible si no tiene raices ``obvias'': 0, 1 o 2. Literalmente, dado cualquier polinomio de este cuerpo, probas esos 3 numeros, si ninguna es raiz, es irreducible. Por que? Porque la descomposicion de polinomios lo obliga, si algo es de grado 3 las reducciones posibles posibles son: 3 polinomios de grado 1 cada uno, o uno de grado 1 y otro de grado 2.
+
+\subsection{Polinomios primos}
+Un polinomio $f \in K[X]$ es primo si $f | (g\cdot h)$ entonces $f|g$ o $f|h$. 
+
+\subsection{Relación entre Polinomios primos y Polinomios Irreducibles}
+\textbf{Muy importante:} $f$ primo $\leftrightarrow$ $f$ irreducible
+
+\subsection{Teorema fundamental del algebra aplicado a polinomios}
+Todo $f \in K[X]$ se factoriza de manera \textbf{unica} como producto de polinomios irreducibles \textbf{mónicos} a potencias y por constantes
+
+$$
+f = c(f) \cdot \prod^l_{i=1} g_i^{e_i}
+$$
+
+siendo $c(f)$ el coeficiente principal.
+
+\subsection{Cuerpo de descomposicion}
+
+Si $f \in K[X]$, el cuerpo de descomposicion de $f$ es una extension $K$ llamada $K_f$ tal que:
+\begin{enumerate}
+\item En $K_f$, $f$ se factoriza linealmente o sea $f = c(f) \cdot \prod (x - \alpha_i); \forall \alpha_i \rarrow f(\alpha_i) = 0$
+\item Es el cuerpo mas chico con esta propiedad
+\end{enumerate}
+
+Osea, es la extension mas chica posible de $K$ que contiene a todas las raices de un polinomio $f$. 
+
+\section{Clases de equivalencia en polinomios: $K[X]/f$}
+Aka: Busqueda de cuerpo de descomposicion
+Tenes que plantear relaciones de equivalencia, dado un $f \in K[X]$, defino la relacion de equivalencia $g \sim h = f | (g - h) $ (notar que $g \sim h \leftrightarrow r_f(g) = r_f(h)$.
+
+Al conjunto de clases de equivalencia lo llamamols $K[X] / f$ y esto es igual al conjunto de todos los posibles \textbf{restos} de dividir por $f$ a todos lo polinomios en $K[X]$ con \textbf{grado menor al de f}.
+
+\paragraph{Propiedades}
+\begin{enumerate}
+\item Si $K$ cuerpo finito, $f \in K[X]$ y $\grado{f} = n$, $K[X]/f$ tiene tamaño $|K| ^n$
+\item $X \in K[X]/f$ es raiz de $f(Y)$.
+\item En $K[X]/f$, $Y$ es constante.
+\item Dado $f(Y) \in K[X]/f$ , $[Y]$ tiene grado igual al de $f$
+\item $f(Y)$ tiene raiz en $K[X//f]$, es reducible.
+\item Sea $K$ finito y $f \in K[X]$ irreducible (primo),  el cuerpo $K[X]/f$ tiene tamaño $|K|^{\grado{f}}$. 
+\end{enumerate}
+
+\subsection{Operaciones}
+$g,h \in K[X] / f$. Vale que $(K[X] / f, +, \cdot)$ es un anillo conmutativo con 1.
+\subsubsection{Suma}
+$g + h := r_f(g+h)$
+\subsubsection{Multiplicar}
+$g \cdot h := r_f(g \cdot h)$
+\subsubsection{Unidades}
+Son los polinomios de $K[X]/f$ coprimos con $f$:
+$$
+U(K[X]/f) = \{ g \in K[X] \; ; \; \grado{f} = n \land \grado{g}<n \; | \; (g:f) = 1 \}
+$$
+
+\todo[inline]{Unidades en clases de equivalencia con polinomios}
+
+\subsection{Teorema de $K[X]/f$}
+$K[X]/f$ es un cuerpo si y solo si $f$ es irreducible (en este contexto es equivalente a decir que es primo. En estos casos, decimos que $K[X]/f$ es una extension de cuerpo de $\grado{f}$
+
+\subsection{Polinomio derivado}
+Sea $f \in K[X]$ y $f = \sum a_i \cdot x^i$,
+$$
+f' = \sum^{n-1}_{i=0} a_{i+1+1}\cdot (i+1) \cdot x^i
+$$
+
+\subsubsection{Propiedades}
+\begin{itemize}
+\item $(f + g)' = f' + g'$.
+\item $(f \cot g)' = f' \cdot g + f \cdot g'$ 
+\item $\grado{f'} \leq \grado{f} -1$
+\end{itemize}
+
+\subsection{Multiplicidad}
+Sea $f \in K[X]$ y $\alpha \in \Omega_k$ raiz de $f$, la multiplicidad de $\alpha \in f^k$ es $m$ donde:
+\begin{itemize}
+\item $f = (x - \alpha)^m \cdot g(x)$
+\item $g(\alpha) \neq 0$
+\end{itemize}
+
+\paragraph{Observaciones:}
+\begin{itemize}
+\item Una raiz simple tiene multiplicidad 1
+\item Si una raiz tiene multiplicidad mayor a 1, tambien es raiz de $f'$.
+\end{itemize}
+
+Si $F_q$ es un cuerpo, siendo $q = p^r$ elementos:
+$$
+\forall a \in U(F_q) \rarrow a^{q-1} = 1
+$$
+
+En otras palabras:
+$$
+x^q - x \in \mat{F}_q[X]
+$$
+tiene todas sus raices en $F_q$
+
+\subsection{$F_q$ con $q = p^n$ elementos }
+Si existiese un cuerpo $F_q$, con $q = p^n$ dicho cuerpop es el cuerpo de descomposición de $x^q -x$
+
+\begin{itemize}
+\item Existe un unico cuerpo con $p$ elementos. Ese cuerpo es el \textbf{cuerpo de descomposicion} de $x^q -x$.
+\item Existen polinomios irreducibles con grado r en $F_p(x)$
+\item Cualquier polinomio irreducible de grado $r$ es el dá el cuerpo $F_q = K[X]/f$
+\end{itemize}
 \part[Criptografia Simétrica]{Criptografia Simétrica
   \parbox{0.8\textwidth}{\normalsize\normalfont
 En estos esquema de encriptación, Alice y Bob acuerdan una llave previamente (normalmente la misma para ambos). Hoy en dia es común que se haga un intercambio de llaves de forma asimetrica y despues en la comunicacion se hace simetrica. Hay ``dos'' grandes tipos: Cifrado de flujo, cifrado por bloque y los Modos de Operación (subtipo de los cifrado por bloque).}}
