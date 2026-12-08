@@ -69,7 +69,7 @@
 \newcommand{\cuerpo}[1][n]{\ensuremath{\sfrac{\li{Z}}{#1 \li{Z}}}}
 \newcommand{\divent}{\backslash}
 \newcommand{\orden}[1]{\ensuremath{\text{ord}({#1})}}
-
+\newcommand{\grado}[1]{\text{grado}({#1})}
 
 \part{Fundamentos matemáticos}
 
@@ -948,7 +948,7 @@ Que significa la segunda? Que si agarro $|\li{G}|$ y lo factorizo en numeros pri
 Decimos que un anillo
 $$
 (\li{A}, +, \cdot)
-$$ es anilli si y solo si:
+$$ es anillo si y solo si:
 \begin{itemize}
 \item $(A, +)$ es abeliano
 \item Es distributivo con el producto: $ a \cdot (b + c) = a \cdot b + a \cdot c$
@@ -971,6 +971,86 @@ En general, siendo $\li{A}[x]$ los polinomios en \li{A}:
 $$
 U(\li{A}[x]) = U(\li{A})
 $$
+
+\section{Cuerpos}
+Un anillo conmutativo conmutativo con un elemento 1 (identidad) es un \textbf{cuerpo} si y solo si todo elemento no nulo es inversible.
+$$
+U(A) =  A \setminus \{0 \}
+$$
+
+\paragraph{Observación:} $\cuerpo[n]$ es un \textbf{cuerpo} cuando $n$ es primo. 
+
+\subsection{Extensión}
+
+Una extension de cuerpos son dos cuerpos $F, E$ tal que $F \in E$. $E$ es la extensión y $F$ es el sub-cuerpo.
+
+\subsubsection{Agregar elementos a un cuerpo}
+La notación para ``agregar'' un elemento a un cuerpo es $C[i]$. Ejemplo, los números racionales forman un cuerpo llamado $Q$, pero hay polinomimos que no tienen raices en $Q$ (ejemplo $x^2 -2$). Entonces podemos añadir elementos a este cuerpo para hacer otros cuerpos (ejemplo, $Q[\sqrt{2}]$ el cual \textbf{sí} tiene la  raiz de $x^2 -2$).
+
+
+Importante, los polinomios, que se anotan $\mat{F}[x]$ \textbf{no} son extensiones, es solo parecida la notación.
+
+\subsection{Espacio vectorial y cuerpos}
+Si $F\in E$ es una extesión de cuerpos, entonces $E$ es un $F$-espacio vectorial. El grado de la extensión representa la dimensión de $E$ como $F$ espacio vectorial.
+La dimension $dim_F(E)$ o ``grado'' se anota $[E:F]$.
+
+\subsection{Caracteristica}
+La \textbf{caracteristica} de un cuerpo $A$ es el menor $n \in N$ tal que:
+$$
+\sum_{i=0}^n 1 = 0
+$$
+
+Osea, sumar 1 $n$ veces dé 0. Se anota $\text{char}(A)$.
+
+\subsubsection{Caracteristica de los cuerpos finitos}
+Si $K$ es un cuerpo finito, $\text{char}(A) \neq 0$.
+
+\paragraph{Ejemplo:} $\text{char}(\cuerpo[p]) = p$
+
+\todo[inline]{(Low) Justificacion de Caracteristica de los cuerpos finitos}
+
+\subsection{Cuerpos con caracteristica prima}
+Si $K$ cuerpo con $\text{char}(K) = p$ con $p$ primo, entonces, dentro de $K$, está el cuerpo $\cuerpo[p]$. Es decir, $K$ es extension de $\cuerpo[p]$; a este $\cuerpo[p]$ se lo llama cuerpo primo o cuerpo de base $K$ y se lo suele notar como $\mat{F}_p$.
+
+\subsubsection{Dimension}
+Si $K$ cuerpo con $\text{char}(K) = p$ con $p$ primo, entonces $|K| = p^r$ con $r >0$.
+
+\section{Polinomios como Cuerpos}
+La motivación detras de usar polinomios es de poder constricur cuerpos de tamaño $p^r$ de manera sencilla.
+
+Siendo, $K$ un cuerpo $K[X]$ es un $K$-Espacio vectorial de dimension infinita con base $\{1, x, x^2, \dots \}$.
+
+Si tengo un $f$ que vive en $K[X]$ ($f \in K[X]$) f va a tener la forma:
+$$
+f = \sum^n a_i \cdot x^i = a_n \cdot x^n + a_{n-1} \cdot x^{n-1} \dots + a_0
+$$
+
+\begin{itemize}
+\item $\text{grado}(f) = n$.
+\item $a_n$ es el coeficiente principal
+\item $a_0$ es el termino independiente
+\end{itemize}
+
+\subsection{Mónico}
+Un polinomio es mónico si $a_n = 1$.
+
+\subsection{Propiedades del grado}
+\begin{enumerate}
+\item $\grado{f+g} \leq \max(\grado{f}, \grado{g})$
+\item $\grado{f} \neq \grado{g} \rarrow \grado{f+g} = \max(\grado{f}, \grado{g})$
+\item $\grado{f \cdot g} = grado{f} + \grado{g}$
+\end{enumerate}
+
+\subsubsection{Divisibilidad, m.c.d, algoritmo de división, algoritmo de Euclides}
+Se comportan ``como'' $\mat{Z}$.
+\begin{enumerate}
+\item Dados $f, g \in K[X] \exists q, r \in K[X]$ tal que : $f = g \cdot q + r$. (algoritmo de divicion)
+\item $g$ divide a $f$ si y solo si $r=0$. Se escribe $g|f$
+\item MCD: Los  divisores d f son los $\{ g \in K[X] \}$ tal que $g | f$ \textbf{con g monico}.
+\item El mcd entre $f$ y $g$ es el polinomio \textbf{monico} de grado maximo que divide a $f$ y $g$
+\item Aplica Euclides $(f:g) = (g: rg(f)$
+\item Aplica Euclides extendido $(f:g) = k \cdot f + h \cdot g$. 
+\end{enumerate}
 
 \part[Criptografia Simétrica]{Criptografia Simétrica
   \parbox{0.8\textwidth}{\normalsize\normalfont
